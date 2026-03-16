@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  studentId     String?        @unique
+  email         String         @unique
+  password      String
+  role          Role           @default(STUDENT)
+  grade         String?
+  section       String?
+  avatar        String?
+  createdAt     DateTime       @default(now())
+  borrowRecords BorrowRecord[]
+}
+
+model Book {
+  id              String         @id @default(cuid())
+  title           String
+  author          String
+  isbn            String?        @unique
+  barcode         String?        @unique
+  category        String
+  gradeLevel      String?
+  totalCopies     Int            @default(1)
+  availableCopies Int            @default(1)
+  coverColor      String?
+  description     String?
+  publisher       String?
+  publishYear     Int?
+  createdAt       DateTime       @default(now())
+  borrowRecords   BorrowRecord[]
+}
+
+model BorrowRecord {
+  id         String       @id @default(cuid())
+  userId     String
+  bookId     String
+  borrowDate DateTime     @default(now())
+  dueDate    DateTime
+  returnDate DateTime?
+  status     BorrowStatus @default(BORROWED)
+  user       User         @relation(fields: [userId], references: [id])
+  book       Book         @relation(fields: [bookId], references: [id])
+  createdAt  DateTime     @default(now())
+}
+
+enum Role {
+  ADMIN
+  STUDENT
+}
+
+enum BorrowStatus {
+  BORROWED
+  RETURNED
+  OVERDUE
+}
